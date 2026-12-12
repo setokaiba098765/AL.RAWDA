@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Ledger {
+  code      String   @id
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  name         String
+  passwordHash String
+  role         String      @default("READ_ONLY")
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  auditLogs    AuditLog[]
+}
+
+model Customer {
+  id             String     @id @default(cuid())
+  ledgerCode     String
+  name           String
+  normalizedName String
+  createdAt      DateTime   @default(now())
+  contracts      Contract[]
+  transactions   Transaction[]
+
+  @@unique([ledgerCode, normalizedName])
+  @@index([ledgerCode, name])
+}
+
+model Contract {
+  id                   String        @id @default(cuid())
+  ledgerCode           String
+  contractNumber       String
+  customerId           String
+  registeredName       String
+  contractDate          DateTime?
+  originalAmountMinor  BigInt
+  status                String        @default("ACTIVE")
+  sourceRowNumber       Int?
+  createdAt             DateTime      @default(now())
+  customer              Customer      @relation(fields: [customerId], references: [id])
+  transactions          Transaction[]
+  schedules             InstallmentSchedule[]
+
+  @@unique([ledgerCode, contractNumber])
+  @@index([ledgerCode, customerId])
+}
+
+model Transaction {
+  id               String    @id @default(cuid())
+  ledgerCode       String
+  sequenceNumber   Int
+  sourceRowNumber  Int?
+  date             DateTime?
+  type             String
+  amountMinor      BigInt
+  status           String    @default("ACTIVE")
+  contractId       String?
+  customerId       String?
+  partyName        String?
+  installmentMonth String?
+  reference        String?
+  description      String?
+  paymentMethod    String?
+  sourceAmountMinor BigInt?
+  sourceExcelRow   Int?
+  auditReason      String?
+  reversalOfId     String?
+  approvalTarget   String?
+  approvedFromTransactionId String?
+  createdById      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  contract         Contract? @relation(fields: [contractId], references: [id])
+  customer         Customer? @relation(fields: [customerId], references: [id])
+
+  @@unique([ledgerCode, sequenceNumber])
+  @@index([ledgerCode, status, type])
+  @@index([ledgerCode, date])
+  @@index([ledgerCode, contractId])
+}
+
+model InstallmentSchedule {
+  id                 String   @id @default(cuid())
+  ledgerCode         String
+  contractId         String
+  dueDate            DateTime
+  amountMinor        BigInt
+  installmentNumber  Int
+  status             String   @default("DUE")
+  createdAt          DateTime @default(now())
+  contract           Contract @relation(fields: [contractId], references: [id])
+
+  @@unique([contractId, installmentNumber])
+  @@index([ledgerCode, dueDate])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  ledgerCode String?
+  userId     String?
+  action     String
+  entity     String
+  entityId   String?
+  beforeData String?
+  afterData  String?
+  reason     String?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([ledgerCode, createdAt])
+}
+
+model MovementType {
+  id             String   @id @default(cuid())
+  ledgerCode     String
+  label          String
+  cashDirection  String
+  profitCategory String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  @@unique([ledgerCode, label])
+}
+
+model SystemSetting {
+  id         String   @id @default(cuid())
+  ledgerCode String
+  key        String
+  value      String
+  updatedAt  DateTime @updatedAt
+
+  @@unique([ledgerCode, key])
+}

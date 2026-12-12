@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f7fa; color: #1e293b; font-family: "Cairo", Tahoma, Arial, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.dark body { background: #0d1420; color: #e5eaf2; }
+@media print {
+  body { background: #fff !important; color: #111827 !important; }
+  .no-print { display: none !important; }
+  .print-content { box-shadow: none !important; border: 0 !important; }
+}

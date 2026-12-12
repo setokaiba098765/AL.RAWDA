@@ -1,0 +1,46 @@
+{
+  "name": "financial-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint src prisma/seed.ts scripts/verify.ts",
+    "test": "vitest run",
+    "verify": "tsx scripts/verify.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:setup": "prisma db push && tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@fontsource/cairo": "^5.2.6",
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "3.0.2",
+    "decimal.js": "10.6.0",
+    "exceljs": "4.4.0",
+    "jose": "6.1.0",
+    "lucide-react": "0.468.0",
+    "next": "15.5.9",
+    "playwright": "1.56.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "recharts": "2.15.4"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "autoprefixer": "10.4.22",
+    "eslint": "9.39.1",
+    "eslint-config-next": "15.5.9",
+    "postcss": "8.5.6",
+    "prisma": "6.19.0",
+    "tailwindcss": "3.4.18",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "4.0.14"
+  }
+}
