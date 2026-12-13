@@ -4,7 +4,9 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
+  // Anchor the file to the schema directory so every working directory resolves
+  // to the existing prisma/finance.db database.
+  url      = "file:./finance.db"
 }
 
 model Ledger {

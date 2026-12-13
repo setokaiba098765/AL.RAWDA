@@ -14,8 +14,7 @@ export async function POST(request: Request, context: { params: Promise<{ ledger
     const backupDir = path.join(process.cwd(), "backups"); await mkdir(backupDir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const sqlFile = path.join(backupDir, `finance-${stamp}.db`);
-    const dbUrl = process.env.DATABASE_URL ?? "file:./finance.db";
-    const dbFile = path.resolve(process.cwd(), "prisma", dbUrl.replace(/^file:/, "").replace(/^\.\//, ""));
+    const dbFile = path.resolve(process.cwd(), "prisma", "finance.db");
     await prisma.$executeRawUnsafe(`VACUUM INTO '${sqlFile.replace(/'/g, "''")}'`);
     const [ledger, customers, contracts, transactions, auditLog, schedules, movementTypes, settings] = await Promise.all([
       prisma.ledger.findUnique({ where: { code: ledgerCode } }),
@@ -25,6 +24,7 @@ export async function POST(request: Request, context: { params: Promise<{ ledger
       prisma.installmentSchedule.findMany({ where: { ledgerCode } }),
       prisma.movementType.findMany({ where: { ledgerCode } }), prisma.systemSetting.findMany({ where: { ledgerCode } }),
     ]);
+    if (!ledger) return NextResponse.json({ error: "الدفتر غير موجود." }, { status: 404 });
     const jsonFile = path.join(backupDir, `finance-${ledgerCode}-${stamp}.json`);
     await writeFile(jsonFile, JSON.stringify({ ledger, customers, contracts, transactions, schedules, movementTypes, settings, auditLog }, (_key, value) => typeof value === "bigint" ? value.toString() : value, 2), "utf8");
     await prisma.auditLog.create({ data: { ledgerCode, userId: user.id, action: "BACKUP", entity: "Ledger", afterData: JSON.stringify({ sqlFile: path.basename(sqlFile), jsonFile: path.basename(jsonFile), dbFile }) } });
